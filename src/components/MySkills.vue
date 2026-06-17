@@ -38,7 +38,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['update:active-tab', 'update:scroll-top', 'select-skill', 'set-user']);
+const emit = defineEmits(['update:active-tab', 'update:scroll-top', 'enter-detail', 'set-user']);
 
 const scrollContainer = ref(null);
 const userNameInput = ref('');
@@ -161,7 +161,7 @@ watch(() => props.activeTab, () => {
           class="my-skill-card"
           :class="{ active: skill.id === selectedId }"
           type="button"
-          @click="$emit('select-skill', skill.id)"
+          @click="$emit('enter-detail', skill.id)"
         >
           <div class="my-skill-card-top">
             <span class="pill">{{ skill.category }}</span>

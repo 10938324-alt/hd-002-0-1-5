@@ -19,6 +19,7 @@ const {
   currentView,
   mySkillsTab,
   mySkillsScrollTop,
+  mySkillsDetailMode,
   myOpenSkills,
   myMatchedSkills,
   myCompletedSkills,
@@ -33,6 +34,8 @@ const {
   setMySkillsTab,
   setMySkillsScrollTop,
   setCurrentUser,
+  enterMySkillsDetail,
+  exitMySkillsDetail,
 } = useSkillMarket();
 </script>
 
@@ -87,8 +90,9 @@ const {
         </template>
 
         <template v-else>
-          <div class="content-grid">
+          <div class="content-grid" :class="{ 'detail-only': mySkillsDetailMode }">
             <MySkills
+              v-if="!mySkillsDetailMode"
               :current-user="currentUser"
               :active-tab="mySkillsTab"
               :saved-scroll-top="mySkillsScrollTop"
@@ -99,13 +103,15 @@ const {
               :selected-id="selectedSkillId"
               @update:active-tab="setMySkillsTab"
               @update:scroll-top="setMySkillsScrollTop"
-              @select-skill="selectSkill"
+              @enter-detail="enterMySkillsDetail"
               @set-user="setCurrentUser"
             />
             <SkillDetail
               :skill="selectedSkill"
+              :show-back="mySkillsDetailMode"
               @update-status="updateStatus"
               @add-review="addReview"
+              @go-back="exitMySkillsDetail"
             />
           </div>
         </template>

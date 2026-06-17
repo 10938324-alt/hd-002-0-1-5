@@ -25,6 +25,7 @@ export function useSkillMarket() {
   const currentView = ref(savedViewState?.currentView || 'market');
   const mySkillsTab = ref(savedViewState?.mySkillsTab || 'open');
   const mySkillsScrollTop = ref(savedViewState?.mySkillsScrollTop || 0);
+  const mySkillsDetailMode = ref(savedViewState?.mySkillsDetailMode || false);
   const previousSkillId = ref('');
 
   watch(
@@ -42,11 +43,12 @@ export function useSkillMarket() {
     saveCurrentUser(nextUser);
   });
 
-  watch([currentView, mySkillsTab, mySkillsScrollTop], () => {
+  watch([currentView, mySkillsTab, mySkillsScrollTop, mySkillsDetailMode], () => {
     saveViewState({
       currentView: currentView.value,
       mySkillsTab: mySkillsTab.value,
       mySkillsScrollTop: mySkillsScrollTop.value,
+      mySkillsDetailMode: mySkillsDetailMode.value,
     });
   });
 
@@ -89,12 +91,22 @@ export function useSkillMarket() {
     return { total: skills.value.length, completed, open, reviews };
   });
 
-  function selectSkill(skillId) {
+  function selectSkill(skillId, fromMySkills = false) {
     previousSkillId.value = selectedSkillId.value;
     selectedSkillId.value = skillId;
+    if (fromMySkills) {
+      mySkillsDetailMode.value = true;
+    }
   }
 
-  function goBackFromDetail() {
+  function enterMySkillsDetail(skillId) {
+    previousSkillId.value = selectedSkillId.value;
+    selectedSkillId.value = skillId;
+    mySkillsDetailMode.value = true;
+  }
+
+  function exitMySkillsDetail() {
+    mySkillsDetailMode.value = false;
     if (previousSkillId.value) {
       selectedSkillId.value = previousSkillId.value;
       previousSkillId.value = '';
@@ -103,6 +115,9 @@ export function useSkillMarket() {
 
   function setCurrentView(view) {
     currentView.value = view;
+    if (view !== 'my-skills') {
+      mySkillsDetailMode.value = false;
+    }
   }
 
   function setMySkillsTab(tab) {
@@ -116,6 +131,9 @@ export function useSkillMarket() {
 
   function setCurrentUser(name) {
     currentUser.value = name;
+    if (!name) {
+      mySkillsDetailMode.value = false;
+    }
   }
 
   function createSkill(payload) {
@@ -182,6 +200,7 @@ export function useSkillMarket() {
     currentView,
     mySkillsTab,
     mySkillsScrollTop,
+    mySkillsDetailMode,
     mySkills,
     myOpenSkills,
     myMatchedSkills,
@@ -197,6 +216,7 @@ export function useSkillMarket() {
     setMySkillsTab,
     setMySkillsScrollTop,
     setCurrentUser,
-    goBackFromDetail,
+    enterMySkillsDetail,
+    exitMySkillsDetail,
   };
 }

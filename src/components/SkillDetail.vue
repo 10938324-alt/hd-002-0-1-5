@@ -8,9 +8,13 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  showBack: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(['update-status', 'add-review']);
+const emit = defineEmits(['update-status', 'add-review', 'go-back']);
 
 const reviewForm = reactive({
   author: '',
@@ -36,6 +40,13 @@ function submitReview() {
     <div v-if="!skill" class="empty-state">选择一个技能查看详情。</div>
 
     <template v-else>
+      <div v-if="showBack" class="detail-back-row">
+        <button class="back-button" type="button" @click="$emit('go-back')">
+          <span class="back-arrow">←</span>
+          <span>返回列表</span>
+        </button>
+      </div>
+
       <div class="detail-header">
         <div>
           <p class="eyebrow">{{ skill.category }} · {{ skill.area }}</p>
