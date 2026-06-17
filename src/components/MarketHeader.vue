@@ -17,6 +17,7 @@ defineEmits(['reset-data']);
       <p class="header-copy">
         发布你能提供的技能，找到想学习的人，自行协商交换时间地点。
       </p>
+      <slot></slot>
     </div>
     <div class="header-actions">
       <div class="stats-grid" aria-label="集市统计">

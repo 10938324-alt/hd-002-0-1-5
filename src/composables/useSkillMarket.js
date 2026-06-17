@@ -1,5 +1,13 @@
 import { computed, ref, watch } from 'vue';
-import { resetSkills as resetStoredSkills, loadSkills, saveSkills } from '../services/storageService';
+import {
+  resetSkills as resetStoredSkills,
+  loadSkills,
+  saveSkills,
+  loadCurrentUser,
+  saveCurrentUser,
+  loadViewState,
+  saveViewState,
+} from '../services/storageService';
 import { getRankingScore } from '../utils/skillMetrics';
 
 const emptyFilters = {
@@ -7,10 +15,17 @@ const emptyFilters = {
   area: '全部',
 };
 
+const savedViewState = loadViewState();
+
 export function useSkillMarket() {
   const skills = ref(loadSkills());
   const selectedSkillId = ref(skills.value[0]?.id || '');
   const filters = ref({ ...emptyFilters });
+  const currentUser = ref(loadCurrentUser());
+  const currentView = ref(savedViewState?.currentView || 'market');
+  const mySkillsTab = ref(savedViewState?.mySkillsTab || 'open');
+  const mySkillsScrollTop = ref(savedViewState?.mySkillsScrollTop || 0);
+  const previousSkillId = ref('');
 
   watch(
     skills,
@@ -23,6 +38,18 @@ export function useSkillMarket() {
     { deep: true }
   );
 
+  watch(currentUser, (nextUser) => {
+    saveCurrentUser(nextUser);
+  });
+
+  watch([currentView, mySkillsTab, mySkillsScrollTop], () => {
+    saveViewState({
+      currentView: currentView.value,
+      mySkillsTab: mySkillsTab.value,
+      mySkillsScrollTop: mySkillsScrollTop.value,
+    });
+  });
+
   const filteredSkills = computed(() => {
     return skills.value.filter((skill) => {
       const matchesCategory = filters.value.category === '全部' || skill.category === filters.value.category;
@@ -30,6 +57,22 @@ export function useSkillMarket() {
       return matchesCategory && matchesArea;
     });
   });
+
+  const mySkills = computed(() => {
+    if (!currentUser.value) return [];
+    return skills.value.filter((skill) => skill.ownerName === currentUser.value);
+  });
+
+  const myOpenSkills = computed(() => mySkills.value.filter((skill) => skill.status === 'open'));
+  const myMatchedSkills = computed(() => mySkills.value.filter((skill) => skill.status === 'matched'));
+  const myCompletedSkills = computed(() => mySkills.value.filter((skill) => skill.status === 'completed'));
+
+  const mySkillsStats = computed(() => ({
+    total: mySkills.value.length,
+    open: myOpenSkills.value.length,
+    matched: myMatchedSkills.value.length,
+    completed: myCompletedSkills.value.length,
+  }));
 
   const selectedSkill = computed(() => {
     return skills.value.find((skill) => skill.id === selectedSkillId.value) || filteredSkills.value[0] || null;
@@ -47,7 +90,32 @@ export function useSkillMarket() {
   });
 
   function selectSkill(skillId) {
+    previousSkillId.value = selectedSkillId.value;
     selectedSkillId.value = skillId;
+  }
+
+  function goBackFromDetail() {
+    if (previousSkillId.value) {
+      selectedSkillId.value = previousSkillId.value;
+      previousSkillId.value = '';
+    }
+  }
+
+  function setCurrentView(view) {
+    currentView.value = view;
+  }
+
+  function setMySkillsTab(tab) {
+    mySkillsTab.value = tab;
+    mySkillsScrollTop.value = 0;
+  }
+
+  function setMySkillsScrollTop(scrollTop) {
+    mySkillsScrollTop.value = scrollTop;
+  }
+
+  function setCurrentUser(name) {
+    currentUser.value = name;
   }
 
   function createSkill(payload) {
@@ -62,6 +130,9 @@ export function useSkillMarket() {
 
     skills.value = [skill, ...skills.value];
     selectedSkillId.value = skill.id;
+    if (!currentUser.value && payload.ownerName) {
+      currentUser.value = payload.ownerName;
+    }
   }
 
   function updateStatus(skillId, status) {
@@ -107,11 +178,25 @@ export function useSkillMarket() {
     selectedSkill,
     selectedSkillId,
     skills,
+    currentUser,
+    currentView,
+    mySkillsTab,
+    mySkillsScrollTop,
+    mySkills,
+    myOpenSkills,
+    myMatchedSkills,
+    myCompletedSkills,
+    mySkillsStats,
     addReview,
     createSkill,
     resetFilters,
     resetSkills,
     selectSkill,
     updateStatus,
+    setCurrentView,
+    setMySkillsTab,
+    setMySkillsScrollTop,
+    setCurrentUser,
+    goBackFromDetail,
   };
 }

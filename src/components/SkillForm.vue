@@ -1,11 +1,18 @@
 <script setup>
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { areas, skillCategories } from '../data/options';
 
-const emit = defineEmits(['submit-skill']);
+const props = defineProps({
+  currentUser: {
+    type: String,
+    default: '',
+  },
+});
+
+const emit = defineEmits(['submit-skill', 'update-user']);
 
 const form = reactive({
-  ownerName: '',
+  ownerName: props.currentUser || '',
   title: '',
   category: skillCategories[0],
   description: '',
@@ -15,8 +22,17 @@ const form = reactive({
   contact: '',
 });
 
+watch(
+  () => props.currentUser,
+  (newUser) => {
+    if (newUser && !form.ownerName) {
+      form.ownerName = newUser;
+    }
+  }
+);
+
 function resetForm() {
-  form.ownerName = '';
+  form.ownerName = props.currentUser || '';
   form.title = '';
   form.category = skillCategories[0];
   form.description = '';
@@ -28,6 +44,9 @@ function resetForm() {
 
 function submitForm() {
   emit('submit-skill', { ...form });
+  if (form.ownerName && form.ownerName !== props.currentUser) {
+    emit('update-user', form.ownerName);
+  }
   resetForm();
 }
 </script>
